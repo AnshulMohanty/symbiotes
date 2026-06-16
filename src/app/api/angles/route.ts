@@ -3,6 +3,11 @@ import { NextRequest } from "next/server";
 // SELF-NOTE: server-only route -> GEMINI_API_KEY never reaches the browser. This is THE security point to explain in interview.
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
+// Run on Node (the Gemini SDK needs Node, not the Edge runtime). Allow up to
+// 60s — grounded Google Search calls can exceed Vercel's short default timeout.
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 // Pull the JSON array out of the model text. With Google Search grounding we
 // can't use responseMimeType:"application/json" (incompatible with tools), so
 // the model may wrap JSON in prose/fences — extract defensively.
