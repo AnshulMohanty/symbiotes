@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   SYMBIOTES — DESIGN SYSTEM
+   Source of truth for the brand. Re-theme the entire site by editing the ~10
+   values in :root below. Everything else (components, utilities) reads these.
+   Palette extracted from the live symbiotes.in (black canvas + electric-lime).
+   ========================================================================== */
+
+:root {
+  /* — Surfaces (darkest → lightest) — */
+  --base: #000000;        /* page canvas */
+  --surface: #0a0b0c;     /* elevated sections */
+  --surface-2: #14161b;   /* cards, inputs, panels */
+
+  /* — Text — */
+  --foreground: #ffffff;  /* primary text (21:1 on --base) */
+  --muted: #9ca3af;       /* secondary text (~8:1 on --base) */
+
+  /* — Lines — */
+  --border: #26282e;      /* hairline borders / dividers */
+
+  /* — Brand accents — */
+  --accent: #aaff03;        /* electric lime — the signature color */
+  --accent-strong: #c2ff52; /* brighter lime for hover/active */
+  --accent-fg: #06080a;     /* near-black text on lime fills (high contrast) */
+  --gold: #e7ae3a;          /* secondary accent, used sparingly */
+}
+
+/* ---- Map brand tokens → Tailwind utilities (bg-*, text-*, border-*) ----------
+   `inline` keeps the var() reference live, so the :root values above remain the
+   single source of truth (and stay swappable for theming later). -------------- */
+@theme inline {
+  --color-base: var(--base);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-fg: var(--accent-fg);
+  --color-gold: var(--gold);
+
+  /* Fonts — wired to next/font CSS variables in layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Display = Bricolage Grotesque (expressive); falls back to Inter grotesque. */
+  --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
+  --font-serif: var(--font-calistoga), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Type scale — display steps above Tailwind's defaults.
+     Fluid so headlines scale cleanly from mobile → desktop.
+     `display` = hero/section headlines · `mega` = oversized editorial numerals. */
+  --text-display: clamp(2.5rem, 6vw, 4.75rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.03em;
+  --text-mega: clamp(3.5rem, 11vw, 9rem);
+  --text-mega--line-height: 0.9;
+  --text-mega--letter-spacing: -0.045em;
+  /* `giant` = the stats scroll-sequence focal numerals (one per screen). */
+  --text-giant: clamp(4.5rem, 17vw, 13rem);
+  --text-giant--line-height: 0.85;
+  --text-giant--letter-spacing: -0.05em;
+}
+
+/* ---- Base element styles ---- */
+body {
+  background: var(--base);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* ---- Signature treatment: white→lime clipped gradient text -------------------
+   Mirrors the live site's H1 fill. Apply to a heading: <h1 class="text-fill-brand">
+   Tweak the lime stop position to push more/less green into the text. ---------- */
+@utility text-fill-brand {
+  background-image: radial-gradient(
+    120% 120% at 0% 0%,
+    #ffffff 0%,
+    #ffffff 48%,
+    var(--accent) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* ---- Client-logo marquee --------------------------------------------------
+   Track holds the logo list duplicated twice; translating -50% scrolls exactly
+   one full set, so the loop is seamless. Pause-on-hover is done in the component
+   via `group-hover:[animation-play-state:paused]`. Tweak speed → change 32s. --- */
+@utility animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---- Lenis smooth scroll (provider lives in LenisProvider.tsx) ----
+   Lenis adds `.lenis` classes to <html>; these keep native scrolling sane. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---- Custom cursor ----
+   CustomCursor.tsx adds `.no-cursor` to <body> only on fine-pointer devices and
+   only once mounted — so touch users and JS-off users keep the native cursor. */
+body.no-cursor,
+body.no-cursor * {
+  cursor: none !important;
+}
+
+/* ---- Skeleton shimmer (AngleGenerator loading state) ----
+   A highlight sweeps across the skeleton cards. Frozen for reduced motion. */
+@utility animate-shimmer {
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ---- Signature growth-line "living background" drift ----
+   Very slow dash travel on the faint backdrop motif. Frozen for reduced-motion
+   by the global rule below. Tweak speed → change 80s. */
+@keyframes growth-drift {
+  to {
+    stroke-dashoffset: -2000;
+  }
+}
+.growth-drift {
+  animation: growth-drift 80s linear infinite;
+}
+
+/* ---- Generative animated-mesh blobs (case-study panels + CTA echo) ----
+   Transform-only (GPU-composited); frozen for reduced motion by the rule below.
+   Pair with blurred radial-gradient blobs in lime/gold. */
+@keyframes meshA {
+  0%, 100% { transform: translate(-10%, -10%) scale(1); }
+  50% { transform: translate(16%, 10%) scale(1.3); }
+}
+@keyframes meshB {
+  0%, 100% { transform: translate(12%, 14%) scale(1.2); }
+  50% { transform: translate(-12%, -8%) scale(1); }
+}
+@utility animate-mesh-a {
+  animation: meshA 16s ease-in-out infinite;
+}
+@utility animate-mesh-b {
+  animation: meshB 20s ease-in-out infinite;
+}
+
+/* ---- Accessibility: honor reduced-motion at the CSS layer too ----------------
+   (framer-motion components also check useReducedMotion individually.) --------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
